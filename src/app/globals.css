@@ -236,17 +236,6 @@ body {
   font-weight: 500;
 }
 
-/* ---------- Ambient ---------- */
-.noise::after {
-  content: "";
-  position: fixed;
-  inset: -50%;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 .aurora {
   position: absolute;
   border-radius: 9999px;
@@ -464,45 +453,21 @@ body {
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
-  background: #120f17;
-}
-
-.chat-grainient-layer {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  opacity: 1;
-  pointer-events: none;
-}
-
-.grainient-container,
-.grainient-canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.grainient-container {
-  overflow: hidden;
-}
-
-.chat-local-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: rgba(232, 239, 251, 0.65);
-  font-size: 12px;
-}
-
-.chat-local-dot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: #75e6b0;
-  box-shadow: 0 0 12px rgba(117, 230, 176, 0.65);
+  background:
+    radial-gradient(
+      ellipse 78% 68% at 0% 50%,
+      rgba(240, 245, 247, 0.94) 0%,
+      rgba(184, 208, 222, 0.86) 26%,
+      rgba(115, 148, 172, 0.52) 54%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 65% 58% at 24% 100%,
+      rgba(184, 208, 222, 0.82) 0%,
+      rgba(115, 148, 172, 0.48) 43%,
+      transparent 78%
+    ),
+    linear-gradient(118deg, #354b60 0%, #101820 78%);
 }
 
 .chat-new-button {
@@ -510,19 +475,19 @@ body {
   min-height: 36px;
   align-items: center;
   gap: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(240, 245, 247, 0.32);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(16, 24, 32, 0.56);
   padding: 0 12px;
-  color: rgba(246, 248, 255, 0.83);
+  color: rgba(240, 245, 247, 0.9);
   font-size: 12px;
   transition: background 160ms ease, border-color 160ms ease;
   cursor: pointer;
 }
 
 .chat-new-button:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(240, 245, 247, 0.5);
+  background: rgba(16, 24, 32, 0.76);
 }
 
 .chat-main {
@@ -729,27 +694,30 @@ body {
 }
 
 .chat-prompt-card--dock {
+  width: 90%;
+  justify-self: center;
   border-color: rgba(255, 255, 255, 0.43);
   border-radius: 20px;
-  padding: 11px 13px 10px;
+  padding: 7px 13px 6px;
   box-shadow: 0 18px 55px rgba(7, 28, 73, 0.32);
 }
 
 .chat-prompt-card--dock .chat-prompt-input {
-  min-height: 32px;
+  min-height: 24px;
   max-height: 128px;
 }
 
 .chat-prompt-card--dock .chat-prompt-footer {
-  min-height: 37px;
-  margin-top: 4px;
+  min-height: 32px;
+  margin-top: 0;
+  justify-content: flex-end;
 }
 
 .chat-prompt-card--dock .chat-submit-button {
-  width: 38px;
-  min-width: 38px;
-  min-height: 36px;
-  border-radius: 11px;
+  width: 34px;
+  min-width: 34px;
+  min-height: 30px;
+  border-radius: 10px;
   padding: 0;
 }
 
@@ -761,6 +729,10 @@ body {
   .chat-prompt-card {
     border-radius: 20px;
     padding: 16px 15px 12px;
+  }
+
+  .chat-prompt-card--dock {
+    padding: 7px 13px 6px;
   }
 
   .chat-prompt-footer {

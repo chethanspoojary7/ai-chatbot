@@ -3,7 +3,6 @@
 import { type FormEvent, useRef, useState } from "react";
 import { ArrowUp, Loader2, RotateCcw } from "lucide-react";
 import { LatticeLoader } from "@/components/lattice-loader";
-import { Grainient } from "@/components/grainient";
 
 type Message = {
   role: "user" | "assistant";
@@ -16,8 +15,6 @@ const promptIdeas = [
   { label: "Portfolio", prompt: "Show me examples from your portfolio." },
   { label: "Contact", prompt: "How can I discuss a project with your team?" },
 ];
-
-const grainientColors = ["#120f17", "#2a0f0a", "#9a3412", "#f97316", "#fed7aa"];
 
 export function ChatView() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -114,9 +111,9 @@ export function ChatView() {
         aria-label="Message AI Chatbot"
       />
       <div className="chat-prompt-footer">
-        <div className="chat-prompt-ideas">
-          {variant === "hero" ? (
-            promptIdeas.map((idea) => (
+        {variant === "hero" && (
+          <div className="chat-prompt-ideas">
+            {promptIdeas.map((idea) => (
               <button
                 key={idea.label}
                 type="button"
@@ -125,14 +122,9 @@ export function ChatView() {
               >
                 {idea.label}
               </button>
-            ))
-          ) : (
-            <span className="chat-local-note">
-              <span className="chat-local-dot" />
-              Local Ollama
-            </span>
-          )}
-        </div>
+            ))}
+          </div>
+        )}
         <button
           type="submit"
           disabled={!input.trim() || loading}
@@ -161,21 +153,6 @@ export function ChatView() {
 
   return (
     <div className="chat-screen">
-      <div className="chat-grainient-layer" aria-hidden="true">
-        <Grainient
-          colors={grainientColors}
-          angle={55}
-          bands={1}
-          flow={0.8}
-          scale={1}
-          speed={0.5}
-          silk={0.35}
-          grainAmount={0.08}
-          grainSize={1.2}
-          variation={0}
-        />
-      </div>
-
       <main
         className={`chat-main ${
           messages.length === 0 ? "chat-main--welcome" : "chat-main--conversation"
