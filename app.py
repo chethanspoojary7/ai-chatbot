@@ -12,10 +12,11 @@ from dotenv import load_dotenv
 ROOT_DIR = Path(__file__).resolve().parent
 load_dotenv(ROOT_DIR / ".env.local")
 
-MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b-instruct")
+MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b-instruct")
 OLLAMA_BASE_URL = os.getenv(
     "OLLAMA_BASE_URL", "http://127.0.0.1:11434"
 ).rstrip("/")
+OLLAMA_KEEP_ALIVE = os.getenv("OLLAMA_KEEP_ALIVE", "30m")
 KNOWLEDGE_BASE_PATH = Path(
     os.getenv(
         "KNOWLEDGE_BASE_PATH",
@@ -170,6 +171,7 @@ class ChatHandler(BaseHTTPRequestHandler):
                     "model": MODEL,
                     "messages": prompt_messages,
                     "stream": False,
+                    "keep_alive": OLLAMA_KEEP_ALIVE,
                     "options": {
                         "num_predict": max_tokens,
                         "temperature": temperature,

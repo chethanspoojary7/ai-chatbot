@@ -2,12 +2,19 @@
 
 import { type FormEvent, useRef, useState } from "react";
 import { ArrowUp, Loader2, RotateCcw } from "lucide-react";
-import { ChatbotMark } from "@/components/brand";
+import { LatticeLoader } from "@/components/lattice-loader";
 
 type Message = {
   role: "user" | "assistant";
   content: string;
 };
+
+const promptIdeas = [
+  { label: "Services", prompt: "What services does Nexora offer?" },
+  { label: "Pricing", prompt: "Can you share your service pricing?" },
+  { label: "Portfolio", prompt: "Show me examples from your portfolio." },
+  { label: "Contact", prompt: "How can I discuss a project with your team?" },
+];
 
 export function ChatView() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -74,53 +81,127 @@ export function ChatView() {
     inputRef.current?.focus();
   };
 
-  return (
-    <div className="flex h-dvh flex-col bg-black">
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <ChatbotMark size={20} />
-          <span className="text-sm font-semibold">AI Chatbot</span>
-        </div>
-        {messages.length > 0 && (
-          <button
-            type="button"
-            onClick={reset}
-            className="flex h-9 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs text-white/70 transition hover:bg-white/[0.07]"
-          >
-            <RotateCcw size={14} />
-            New chat
-          </button>
-        )}
-      </header>
+  const fillPrompt = (prompt: string) => {
+    setInput(prompt);
+    inputRef.current?.focus();
+  };
 
-      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-5">
-        <div className="min-h-0 flex-1 overflow-y-auto pb-6">
-          {messages.length === 0 ? (
-            <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center">
-              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
-                <ChatbotMark size={32} />
-              </div>
-              <h1 className="text-2xl font-semibold tracking-tight">
-                What can I help with?
-              </h1>
-              <p className="mt-2 max-w-md text-sm text-white/45">
-                Start a conversation with your local Ollama model.
-              </p>
-            </div>
+  const renderComposer = (variant: "hero" | "dock") => (
+    <form
+      onSubmit={send}
+      className={`chat-prompt-card chat-prompt-card--${variant}`}
+    >
+      <textarea
+        ref={inputRef}
+        value={input}
+        onChange={(event) => setInput(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            void send();
+          }
+        }}
+        rows={variant === "hero" ? 2 : 1}
+        placeholder={
+          variant === "hero"
+            ? "Tell us what you’re looking to build..."
+            : "Ask about services, pricing, or your next idea..."
+        }
+        className="chat-prompt-input"
+        aria-label="Message AI Chatbot"
+      />
+      <div className="chat-prompt-footer">
+        <div className="chat-prompt-ideas">
+          {variant === "hero" ? (
+            promptIdeas.map((idea) => (
+              <button
+                key={idea.label}
+                type="button"
+                className="chat-prompt-chip"
+                onClick={() => fillPrompt(idea.prompt)}
+              >
+                {idea.label}
+              </button>
+            ))
           ) : (
-            <div className="space-y-5 py-4">
+            <span className="chat-local-note">
+              <span className="chat-local-dot" />
+              Local Ollama
+            </span>
+          )}
+        </div>
+        <button
+          type="submit"
+          disabled={!input.trim() || loading}
+          className="chat-submit-button"
+          aria-label="Send message"
+        >
+          {loading ? (
+            <Loader2 size={17} className="animate-spin" />
+          ) : (
+            <ArrowUp size={17} />
+          )}
+          {variant === "hero" && <span>Ask</span>}
+        </button>
+      </div>
+    </form>
+  );
+
+  const errorNotice = error ? (
+    <div
+      role="alert"
+      className="rounded-xl border border-red-300/25 bg-red-950/50 px-4 py-3 text-sm text-red-100"
+    >
+      {error}
+    </div>
+  ) : null;
+
+  return (
+    <div className="chat-screen">
+      <svg
+        className="chat-background-waves"
+        viewBox="0 0 1440 240"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M0 94 C180 32 300 154 480 94 S780 34 960 94 1260 150 1440 88" />
+        <path d="M0 142 C200 84 310 204 520 142 S830 82 1030 142 1270 196 1440 132" />
+        <path d="M0 190 C180 132 320 242 500 188 S800 130 1000 190 1280 242 1440 182" />
+      </svg>
+
+      <main
+        className={`chat-main ${
+          messages.length === 0 ? "chat-main--welcome" : "chat-main--conversation"
+        }`}
+      >
+        {messages.length === 0 ? (
+          <section className="chat-hero">
+            <div className="chat-hero-composer">
+              {errorNotice}
+              {renderComposer("hero")}
+            </div>
+          </section>
+        ) : (
+          <section className="chat-conversation">
+            <div className="chat-conversation-actions">
+              <button type="button" onClick={reset} className="chat-new-button">
+                <RotateCcw size={14} />
+                <span>New chat</span>
+              </button>
+            </div>
+            <div className="chat-message-list">
               {messages.map((message, index) => (
                 <div
                   key={`${message.role}-${index}`}
-                  className={`flex ${
-                    message.role === "user" ? "justify-end" : "justify-start"
+                  className={`chat-message-row ${
+                    message.role === "user" ? "chat-message-row--user" : ""
                   }`}
                 >
                   <div
-                    className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[15px] leading-7 ${
+                    className={`chat-message ${
                       message.role === "user"
-                        ? "bg-white text-black"
-                        : "border border-white/10 bg-white/[0.04] text-white/90"
+                        ? "chat-message--user"
+                        : "chat-message--assistant"
                     }`}
                   >
                     {message.content}
@@ -128,56 +209,28 @@ export function ChatView() {
                 </div>
               ))}
               {loading && (
-                <div className="flex justify-start">
-                  <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/50">
-                    <Loader2 size={15} className="animate-spin" />
-                    Thinking
+                <div className="chat-message-row">
+                  <div className="chat-message chat-message--assistant chat-thinking">
+                    <LatticeLoader
+                      label="Thinking"
+                      color="currentColor"
+                      cellSize={6}
+                      gap={2}
+                      fontSize={14}
+                      step={90}
+                      showTimer
+                    />
                   </div>
                 </div>
               )}
             </div>
-          )}
-        </div>
-
-        <div className="pb-5">
-          {error && (
-            <div className="mb-3 rounded-xl border border-red-400/20 bg-red-400/[0.08] px-4 py-3 text-sm text-red-200">
-              {error}
+            <div className="chat-dock">
+              {errorNotice}
+              {renderComposer("dock")}
             </div>
-          )}
-          <form
-            onSubmit={send}
-            className="flex items-end gap-2 rounded-2xl border border-white/12 bg-white/[0.05] p-2"
-          >
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  void send();
-                }
-              }}
-              rows={1}
-              placeholder="Message AI Chatbot..."
-              className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-3 text-[15px] outline-none placeholder:text-white/30"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || loading}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-black transition disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Send message"
-            >
-              {loading ? (
-                <Loader2 size={18} className="animate-spin" />
-              ) : (
-                <ArrowUp size={18} />
-              )}
-            </button>
-          </form>
-        </div>
-      </div>
+          </section>
+        )}
+      </main>
     </div>
   );
 }
