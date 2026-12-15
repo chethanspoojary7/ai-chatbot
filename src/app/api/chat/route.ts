@@ -85,7 +85,7 @@ export async function POST(request: Request) {
 
     if (typeof data?.content !== "string" || !data.content.trim()) {
       return Response.json(
-        { error: "The hosted model did not return a final answer." },
+        { error: "The Ollama model did not return a final answer." },
         { status: 502 }
       );
     }

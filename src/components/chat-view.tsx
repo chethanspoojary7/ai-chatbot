@@ -104,7 +104,7 @@ export function ChatView() {
                 What can I help with?
               </h1>
               <p className="mt-2 max-w-md text-sm text-white/45">
-                Start a conversation with a hosted AI model.
+                Start a conversation with your local Ollama model.
               </p>
             </div>
           ) : (

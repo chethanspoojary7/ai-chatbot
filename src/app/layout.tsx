@@ -12,7 +12,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "AI Chatbot",
-  description: "A chat interface powered by a hosted AI model.",
+  description: "A chat interface powered by a local Ollama model.",
   icons: {
     icon: [
       {

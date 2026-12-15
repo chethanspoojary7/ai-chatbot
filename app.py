@@ -4,14 +4,18 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from dotenv import load_dotenv
-from huggingface_hub import InferenceClient
 
 ROOT_DIR = Path(__file__).resolve().parent
 load_dotenv(ROOT_DIR / ".env.local")
 
-MODEL = os.getenv("HF_MODEL", "Qwen/Qwen3-14B:deepinfra")
+MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b-instruct")
+OLLAMA_BASE_URL = os.getenv(
+    "OLLAMA_BASE_URL", "http://127.0.0.1:11434"
+).rstrip("/")
 KNOWLEDGE_BASE_PATH = Path(
     os.getenv(
         "KNOWLEDGE_BASE_PATH",
@@ -53,25 +57,48 @@ class ChatHandler(BaseHTTPRequestHandler):
             send_json(self, 404, {"error": "Not found."})
             return
 
-        ready = bool(os.getenv("HF_TOKEN", "").strip())
-        send_json(
-            self,
-            200 if ready else 503,
-            {
-                "ready": ready,
-                "model": MODEL,
-                **({} if ready else {"error": "Set HF_TOKEN in .env.local."}),
-            },
-        )
+        try:
+            with urlopen(f"{OLLAMA_BASE_URL}/api/tags", timeout=5) as response:
+                data = json.loads(response.read())
+            models = data.get("models", []) if isinstance(data, dict) else []
+            available_models = {
+                item.get("name")
+                for item in models
+                if isinstance(item, dict) and isinstance(item.get("name"), str)
+            }
+            ready = MODEL in available_models
+            send_json(
+                self,
+                200 if ready else 503,
+                {
+                    "ready": ready,
+                    "model": MODEL,
+                    **(
+                        {}
+                        if ready
+                        else {
+                            "error": (
+                                f"Model '{MODEL}' is not installed in Ollama. "
+                                f"Run 'ollama pull {MODEL}'."
+                            )
+                        }
+                    ),
+                },
+            )
+        except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as error:
+            send_json(
+                self,
+                503,
+                {
+                    "ready": False,
+                    "model": MODEL,
+                    "error": f"Could not reach Ollama at {OLLAMA_BASE_URL}: {error}",
+                },
+            )
 
     def do_POST(self) -> None:
         if self.path != "/chat":
             send_json(self, 404, {"error": "Not found."})
-            return
-
-        token = os.getenv("HF_TOKEN", "").strip()
-        if not token:
-            send_json(self, 500, {"error": "Hosted model is not configured. Set HF_TOKEN."})
             return
 
         try:
@@ -136,26 +163,54 @@ class ChatHandler(BaseHTTPRequestHandler):
             *messages,
         ]
 
+        request = Request(
+            f"{OLLAMA_BASE_URL}/api/chat",
+            data=json.dumps(
+                {
+                    "model": MODEL,
+                    "messages": prompt_messages,
+                    "stream": False,
+                    "options": {
+                        "num_predict": max_tokens,
+                        "temperature": temperature,
+                    },
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
         try:
-            client = InferenceClient(api_key=token)
-            response = client.chat.completions.create(
-                model=MODEL,
-                messages=prompt_messages,
-                max_tokens=max_tokens,
-                temperature=temperature,
+            with urlopen(request, timeout=180) as response:
+                result = json.loads(response.read())
+            model_message = result.get("message") if isinstance(result, dict) else None
+            answer = (
+                model_message.get("content")
+                if isinstance(model_message, dict)
+                else None
             )
-            answer = response.choices[0].message.content
             if not isinstance(answer, str) or not answer.strip():
-                send_json(self, 502, {"error": "The hosted model returned an empty answer."})
+                send_json(self, 502, {"error": "The Ollama model returned an empty answer."})
                 return
             send_json(self, 200, {"content": answer.strip()})
-        except Exception as error:
-            send_json(self, 502, {"error": f"Hugging Face API error: {error}"})
+        except HTTPError as error:
+            detail = error.read().decode("utf-8", errors="replace")
+            send_json(
+                self,
+                502,
+                {"error": f"Ollama returned HTTP {error.code}: {detail[:300]}"},
+            )
+        except (URLError, TimeoutError, json.JSONDecodeError) as error:
+            send_json(
+                self,
+                502,
+                {"error": f"Could not reach Ollama at {OLLAMA_BASE_URL}: {error}"},
+            )
 
 
 if __name__ == "__main__":
     print(f"Python chat service listening on http://{HOST}:{PORT}")
-    print(f"Using model: {MODEL}")
+    print(f"Using Ollama model: {MODEL}")
     print(f"Knowledge base: {KNOWLEDGE_BASE_PATH}")
     with ThreadingHTTPServer((HOST, PORT), ChatHandler) as server:
         server.serve_forever()
