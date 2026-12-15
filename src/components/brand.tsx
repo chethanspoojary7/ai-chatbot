@@ -1,4 +1,4 @@
-export function LuminaMark({
+export function ChatbotMark({
   size = 22,
   className,
 }: {

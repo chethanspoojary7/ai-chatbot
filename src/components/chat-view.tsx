@@ -2,7 +2,7 @@
 
 import { type FormEvent, useRef, useState } from "react";
 import { ArrowUp, Loader2, RotateCcw } from "lucide-react";
-import { LuminaMark } from "@/components/brand";
+import { ChatbotMark } from "@/components/brand";
 
 type Message = {
   role: "user" | "assistant";
@@ -78,8 +78,8 @@ export function ChatView() {
     <div className="flex h-dvh flex-col bg-black">
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <LuminaMark size={20} />
-          <span className="text-sm font-semibold">Lumina</span>
+          <ChatbotMark size={20} />
+          <span className="text-sm font-semibold">AI Chatbot</span>
         </div>
         {messages.length > 0 && (
           <button
@@ -98,7 +98,7 @@ export function ChatView() {
           {messages.length === 0 ? (
             <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center">
               <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
-                <LuminaMark size={32} />
+                <ChatbotMark size={32} />
               </div>
               <h1 className="text-2xl font-semibold tracking-tight">
                 What can I help with?
@@ -160,7 +160,7 @@ export function ChatView() {
                 }
               }}
               rows={1}
-              placeholder="Message Lumina..."
+              placeholder="Message AI Chatbot..."
               className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-3 text-[15px] outline-none placeholder:text-white/30"
             />
             <button

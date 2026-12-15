@@ -312,52 +312,52 @@ body {
 }
 
 /* ---------- Markdown (prose, monochrome) ---------- */
-.prose-lumina {
+.prose-ai-chatbot {
   color: rgba(255, 255, 255, 0.82);
   font-size: 15.5px;
   line-height: 1.75;
   letter-spacing: -0.008em;
   word-break: break-word;
 }
-.prose-lumina > *:first-child { margin-top: 0; }
-.prose-lumina > *:last-child { margin-bottom: 0; }
-.prose-lumina p { margin: 0.85em 0; }
-.prose-lumina h1, .prose-lumina h2, .prose-lumina h3, .prose-lumina h4 {
+.prose-ai-chatbot > *:first-child { margin-top: 0; }
+.prose-ai-chatbot > *:last-child { margin-bottom: 0; }
+.prose-ai-chatbot p { margin: 0.85em 0; }
+.prose-ai-chatbot h1, .prose-ai-chatbot h2, .prose-ai-chatbot h3, .prose-ai-chatbot h4 {
   color: #fff;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.25;
   margin: 1.5em 0 0.6em;
 }
-.prose-lumina h1 { font-size: 1.5em; }
-.prose-lumina h2 { font-size: 1.28em; }
-.prose-lumina h3 { font-size: 1.12em; }
-.prose-lumina ul, .prose-lumina ol { margin: 0.85em 0; padding-left: 1.5em; }
-.prose-lumina ul { list-style: disc; }
-.prose-lumina ol { list-style: decimal; }
-.prose-lumina li { margin: 0.35em 0; }
-.prose-lumina li::marker { color: rgba(255, 255, 255, 0.4); }
-.prose-lumina a {
+.prose-ai-chatbot h1 { font-size: 1.5em; }
+.prose-ai-chatbot h2 { font-size: 1.28em; }
+.prose-ai-chatbot h3 { font-size: 1.12em; }
+.prose-ai-chatbot ul, .prose-ai-chatbot ol { margin: 0.85em 0; padding-left: 1.5em; }
+.prose-ai-chatbot ul { list-style: disc; }
+.prose-ai-chatbot ol { list-style: decimal; }
+.prose-ai-chatbot li { margin: 0.35em 0; }
+.prose-ai-chatbot li::marker { color: rgba(255, 255, 255, 0.4); }
+.prose-ai-chatbot a {
   color: #fff;
   text-decoration: underline;
   text-decoration-color: rgba(255, 255, 255, 0.35);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.25s;
 }
-.prose-lumina a:hover { text-decoration-color: #fff; }
-.prose-lumina strong { color: #fff; font-weight: 600; }
-.prose-lumina blockquote {
+.prose-ai-chatbot a:hover { text-decoration-color: #fff; }
+.prose-ai-chatbot strong { color: #fff; font-weight: 600; }
+.prose-ai-chatbot blockquote {
   border-left: 2px solid rgba(255, 255, 255, 0.18);
   padding: 2px 0 2px 18px;
   margin: 1em 0;
   color: rgba(255, 255, 255, 0.6);
 }
-.prose-lumina hr {
+.prose-ai-chatbot hr {
   border: none;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
   margin: 1.75em 0;
 }
-.prose-lumina code:not(pre code) {
+.prose-ai-chatbot code:not(pre code) {
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.07);
   padding: 0.14em 0.42em;
@@ -365,7 +365,7 @@ body {
   font-size: 0.86em;
   font-family: var(--font-geist-mono, "SF Mono", ui-monospace, Menlo, monospace);
 }
-.prose-lumina table {
+.prose-ai-chatbot table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -377,13 +377,13 @@ body {
   display: block;
   overflow-x: auto;
 }
-.prose-lumina th, .prose-lumina td {
+.prose-ai-chatbot th, .prose-ai-chatbot td {
   text-align: left;
   padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   white-space: nowrap;
 }
-.prose-lumina th {
+.prose-ai-chatbot th {
   background: rgba(255, 255, 255, 0.05);
   color: #fff;
   font-weight: 600;
@@ -391,9 +391,9 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.prose-lumina tr:last-child td { border-bottom: none; }
-.prose-lumina .katex-display { margin: 1.2em 0; overflow-x: auto; }
-.prose-lumina .katex { color: #fff; }
+.prose-ai-chatbot tr:last-child td { border-bottom: none; }
+.prose-ai-chatbot .katex-display { margin: 1.2em 0; overflow-x: auto; }
+.prose-ai-chatbot .katex { color: #fff; }
 
 /* code blocks rendered by shiki */
 .code-shell {

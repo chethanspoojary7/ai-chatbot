@@ -11,8 +11,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "LUMINA AI",
-  description: "A clean chat interface powered by Hugging Face.",
+  title: "AI Chatbot",
+  description: "A chat interface powered by a hosted AI model.",
   icons: {
     icon: [
       {
