@@ -3,6 +3,7 @@
 import { type FormEvent, useRef, useState } from "react";
 import { ArrowUp, Loader2, RotateCcw } from "lucide-react";
 import { LatticeLoader } from "@/components/lattice-loader";
+import { Grainient } from "@/components/grainient";
 
 type Message = {
   role: "user" | "assistant";
@@ -15,6 +16,8 @@ const promptIdeas = [
   { label: "Portfolio", prompt: "Show me examples from your portfolio." },
   { label: "Contact", prompt: "How can I discuss a project with your team?" },
 ];
+
+const grainientColors = ["#120f17", "#2a0f0a", "#9a3412", "#f97316", "#fed7aa"];
 
 export function ChatView() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -158,16 +161,20 @@ export function ChatView() {
 
   return (
     <div className="chat-screen">
-      <svg
-        className="chat-background-waves"
-        viewBox="0 0 1440 240"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M0 94 C180 32 300 154 480 94 S780 34 960 94 1260 150 1440 88" />
-        <path d="M0 142 C200 84 310 204 520 142 S830 82 1030 142 1270 196 1440 132" />
-        <path d="M0 190 C180 132 320 242 500 188 S800 130 1000 190 1280 242 1440 182" />
-      </svg>
+      <div className="chat-grainient-layer" aria-hidden="true">
+        <Grainient
+          colors={grainientColors}
+          angle={55}
+          bands={1}
+          flow={0.8}
+          scale={1}
+          speed={0.5}
+          silk={0.35}
+          grainAmount={0.08}
+          grainSize={1.2}
+          variation={0}
+        />
+      </div>
 
       <main
         className={`chat-main ${
