@@ -11,7 +11,7 @@ from huggingface_hub import InferenceClient
 ROOT_DIR = Path(__file__).resolve().parent
 load_dotenv(ROOT_DIR / ".env.local")
 
-MODEL = os.getenv("HF_MODEL", "Qwen/Qwen2.5-7B-Instruct")
+MODEL = os.getenv("HF_MODEL", "Qwen/Qwen3-14B:deepinfra")
 KNOWLEDGE_BASE_PATH = Path(
     os.getenv(
         "KNOWLEDGE_BASE_PATH",
@@ -19,7 +19,9 @@ KNOWLEDGE_BASE_PATH = Path(
     )
 ).expanduser()
 HOST = "127.0.0.1"
-PORT = 8000
+PORT = int(os.getenv("PYTHON_CHAT_SERVICE_PORT", "8000"))
+if not 1 <= PORT <= 65535:
+    raise ValueError("PYTHON_CHAT_SERVICE_PORT must be between 1 and 65535.")
 
 with KNOWLEDGE_BASE_PATH.open("r", encoding="utf-8") as knowledge_file:
     knowledge: Any = json.load(knowledge_file)
