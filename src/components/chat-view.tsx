@@ -176,6 +176,10 @@ export function ChatView() {
       >
         {messages.length === 0 ? (
           <section className="chat-hero">
+            <div className="chat-welcome-greeting">
+              <h1>Hi there, what can I help you build?</h1>
+              <p>Ask about services, pricing, or your next idea.</p>
+            </div>
             <div className="chat-hero-composer">
               {errorNotice}
               {renderComposer("hero")}
