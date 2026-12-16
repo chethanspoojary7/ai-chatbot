@@ -11,6 +11,7 @@ interface ChatRequest {
   messages?: unknown;
   temperature?: number;
   maxTokens?: number;
+  stream?: boolean;
 }
 
 const serviceUrl = (
@@ -58,17 +59,37 @@ export async function POST(request: Request) {
     typeof requestedMaxTokens === "number" && Number.isFinite(requestedMaxTokens)
       ? Math.min(4096, Math.max(64, Math.round(requestedMaxTokens)))
       : 400;
+  const streaming = chatRequest.stream === true;
 
   try {
     const response = await fetch(`${serviceUrl}/chat`, {
       method: "POST",
-      signal: AbortSignal.timeout(180_000),
+      signal: AbortSignal.any([
+        request.signal,
+        AbortSignal.timeout(180_000),
+      ]),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages, temperature, maxTokens }),
+      body: JSON.stringify({ messages, temperature, maxTokens, stream: streaming }),
     });
 
+    if (streaming && response.ok) {
+      if (!response.body) {
+        return Response.json(
+          { error: "The chat service did not provide a response stream." },
+          { status: 502 }
+        );
+      }
+
+      return new Response(response.body, {
+        headers: {
+          "Content-Type": "application/x-ndjson; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+        },
+      });
+    }
+
     const data = (await response.json().catch(() => null)) as
-      | { content?: unknown; error?: unknown }
+      | { content?: unknown; error?: unknown; sources?: unknown }
       | null;
 
     if (!response.ok) {
@@ -90,7 +111,10 @@ export async function POST(request: Request) {
       );
     }
 
-    return Response.json({ content: data.content.trim() });
+    return Response.json({
+      content: data.content.trim(),
+      ...(Array.isArray(data.sources) ? { sources: data.sources } : {}),
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown service error";
     return Response.json(
