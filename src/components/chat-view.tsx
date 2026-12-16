@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, Loader2, RotateCcw } from "lucide-react";
 import { LatticeLoader } from "@/components/lattice-loader";
 
@@ -22,6 +22,22 @@ export function ChatView() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const messageListRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const textarea = inputRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [input]);
+
+  useLayoutEffect(() => {
+    const messageList = messageListRef.current;
+    if (messageList) {
+      messageList.scrollTop = messageList.scrollHeight;
+    }
+  }, [messages, loading]);
 
   const send = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -173,7 +189,7 @@ export function ChatView() {
                 <span>New chat</span>
               </button>
             </div>
-            <div className="chat-message-list">
+            <div ref={messageListRef} className="chat-message-list">
               {messages.map((message, index) => (
                 <div
                   key={`${message.role}-${index}`}
